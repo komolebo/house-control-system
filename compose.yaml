@@ -1,0 +1,131 @@
+# Starts the HomeNET parts together for testing. See README.md.
+name: homenet
+
+services:
+  cloud-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${CLOUD_DB_USER}
+      POSTGRES_PASSWORD: ${CLOUD_DB_PASSWORD}
+      POSTGRES_DB: ${CLOUD_DB_NAME}
+    volumes:
+      - cloud-db:/var/lib/postgresql/data
+      - ./seed/cloud-init.sql:/docker-entrypoint-initdb.d/cloud-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      retries: 20
+
+  # Catches every mail the cloud sends, so no real mail goes out
+  mail:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  cloud-back:
+    build: ${CLOUD_DIR}/backend
+    environment:
+      RUN_MODE: development
+      DB_DIALECT: postgres
+      DB_HOST: cloud-db
+      POSTGRES_HOST: cloud-db
+      DB_PORT: 5432
+      DB_USER: ${CLOUD_DB_USER}
+      DB_PASS: ${CLOUD_DB_PASSWORD}
+      DB_NAME_DEVELOPMENT: ${CLOUD_DB_NAME}
+      DB_NAME_TEST: ${CLOUD_DB_NAME}
+      DB_NAME_PRODUCTION: ${CLOUD_DB_NAME}
+      JWTKEY: ${CLOUD_JWT_KEY}
+      TOKEN_EXPIRATION: 48h
+      BEARER: Bearer
+      SMTP_HOST: mail
+      SMTP_PORT: 1025
+      MAIL_FROM: noreply@homenet.test
+      FRONTEND_URL: http://127.0.0.1:3001
+      TABLET_BACKEND_ADDR: http://tablet-web
+    ports:
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:3002:3002"
+    depends_on:
+      cloud-db:
+        condition: service_healthy
+      mail:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      retries: 20
+
+  # Fills the cloud database once the back end has created the tables, then stops
+  cloud-seed:
+    image: postgres:17-alpine
+    environment:
+      PGHOST: cloud-db
+      PGUSER: ${CLOUD_DB_USER}
+      PGPASSWORD: ${CLOUD_DB_PASSWORD}
+      PGDATABASE: ${CLOUD_DB_NAME}
+      TEST_USER_PASSWORD: ${TEST_USER_PASSWORD}
+    volumes:
+      - ./seed/cloud.sql:/seed.sql:ro
+    command: ["sh", "-c", "psql -v ON_ERROR_STOP=1 -v pass=\"$$TEST_USER_PASSWORD\" -f /seed.sql"]
+    depends_on:
+      cloud-back:
+        condition: service_healthy
+
+  cloud-web:
+    build:
+      context: ${CLOUD_DIR}
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:3001:80"
+    depends_on:
+      cloud-back:
+        condition: service_healthy
+
+  tablet-redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  tablet-back:
+    build: ${CORE_DIR}
+    environment:
+      REDIS_HOST: tablet-redis
+    volumes:
+      - tablet-db:/data
+      - ./seed/core.json:/seed/core.json:ro
+    # Creates the tables, adds the test sensors the first time, then starts the app
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        APP_THREADS=0 python manage.py migrate
+        if [ ! -f /data/seeded ]; then
+          APP_THREADS=0 python manage.py loaddata /seed/core.json
+          touch /data/seeded
+        fi
+        exec python manage.py runserver --noreload 0.0.0.0:8000
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      tablet-redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/sensors/')"]
+      interval: 5s
+      retries: 20
+
+  tablet-web:
+    build: ${FRONT_DIR}
+    ports:
+      - "127.0.0.1:3004:80"
+    depends_on:
+      tablet-back:
+        condition: service_healthy
+
+volumes:
+  cloud-db:
+  tablet-db:

@@ -1,0 +1,5 @@
+[
+  {"model": "app.sensor", "pk": 1, "fields": {"name": "Test smoke sensor", "status": true, "description": "Kitchen", "sn": "TEST-SMOKE-0001"}},
+  {"model": "app.sensor", "pk": 2, "fields": {"name": "Test leak sensor", "status": true, "description": "Bathroom", "sn": "TEST-LEAK-0001"}},
+  {"model": "app.sensor", "pk": 3, "fields": {"name": "Test motion sensor", "status": true, "description": "Hall", "sn": "TEST-MOTION-0001"}}
+]

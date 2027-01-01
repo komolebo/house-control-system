@@ -1,0 +1,2 @@
+# Linux needs these line endings, also in a copy made on Windows
+*.sh text eol=lf
