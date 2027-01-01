@@ -1,0 +1,12 @@
+[submodule "house-control-cloud"]
+	path = house-control-cloud
+	url = https://github.com/komolebo/house-control-cloud.git
+[submodule "house-control-core"]
+	path = house-control-core
+	url = https://github.com/komolebo/house-control-core.git
+[submodule "house-control-front"]
+	path = house-control-front
+	url = https://github.com/komolebo/house-control-front.git
+[submodule "house-control-requirements"]
+	path = house-control-requirements
+	url = https://github.com/komolebo/house-control-requirements.git
