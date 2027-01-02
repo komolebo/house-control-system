@@ -10,3 +10,9 @@
 [submodule "house-control-requirements"]
 	path = house-control-requirements
 	url = https://github.com/komolebo/house-control-requirements.git
+[submodule "house-control-devices"]
+	path = house-control-devices
+	url = https://github.com/komolebo/house-control-devices.git
+[submodule "house-control-proto"]
+	path = house-control-proto
+	url = https://github.com/komolebo/house-control-proto.git
