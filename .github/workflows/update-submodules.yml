@@ -1,0 +1,28 @@
+name: Update submodules
+
+# Looks for new release tags (like v1.2.0) in the parts and opens a pull request
+# that moves the submodules to them. See "Move a part to a newer version" in the README.
+
+on:
+  schedule:
+    - cron: "17 4 * * *" # every day, UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-submodules
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - run: bash .github/scripts/update-submodules.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
