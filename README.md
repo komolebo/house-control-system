@@ -9,6 +9,8 @@ Brings the parts of HomeNET together at fixed versions and holds the tests of th
 | `house-control-cloud` | Cloud back end and web app |
 | `house-control-core` | Tablet back end |
 | `house-control-front` | Tablet front end |
+| `house-control-devices` | Sensor firmware |
+| `house-control-proto` | Interface specifications between the parts |
 | `house-control-requirements` | Requirements and test cases |
 | `compose.yaml`, `seed` | Containers that run the parts together, and their test data |
 | `tests` | System and acceptance tests (none written yet) |
