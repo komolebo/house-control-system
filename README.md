@@ -14,6 +14,7 @@ Brings the parts of HomeNET together at fixed versions and holds the tests of th
 | `house-control-proto` | Interface specifications between the parts |
 | `house-control-requirements` | Requirements and test cases |
 | `compose.yaml`, `seed` | Containers that run the parts together, and their test data |
+| [`docs`](docs/README.md) | Documentation: how we work on the whole system |
 | `tests` | System and acceptance tests (none written yet) |
 
 The `house-control-*` folders are Git submodules. Each one points to a fixed commit of its own repository.
@@ -34,31 +35,9 @@ After pulling new changes, run `git submodule update --init` again to get the ve
 
 ## Move a part to a newer version
 
-This happens by itself when a part gets a release tag:
-
-1. Push a tag like `v1.2.0` in the part's own repository. Only tags of this form count, so `v1.2.0-rc1` is ignored.
-2. That repository starts the "Update submodules" workflow here. The workflow also runs once a day, in case a notification was missed.
-3. The workflow opens a pull request that moves the part to the tagged commit. If that pull request is already open, it is updated instead, so several new releases share one.
-4. If the first number changed (`v1.4.0` to `v2.0.0`), the pull request gets the `breaking` label.
-5. Nothing changes on `main` until the pull request is approved and merged.
-
-A part without a release tag stays at its commit, and a part is never moved back to an older commit. If you close the pull request without merging, the daily run does not open it again for the same versions.
-
-To start it by hand, open Actions, "Update submodules", "Run workflow", or:
-
-```
-gh workflow run update-submodules.yml -R komolebo/house-control-system
-```
-
-To only see what would change, run `bash .github/scripts/update-submodules.sh --dry-run` in Git Bash or Ubuntu.
+Push a release tag like `v1.2.0` in the part's own repository. A pull request with the new version then opens here by itself. See [Release process](docs/release-process.md).
 
 Make changes to a part in its own repository, not here.
-
-### One-time setup
-
-- In this repository: Settings, Actions, General, turn on "Allow GitHub Actions to create and approve pull requests".
-- In every part's repository: a secret named `SYSTEM_REPO_TOKEN`. It holds a fine-grained personal access token that can reach only `house-control-system`, with the permission "Actions: Read and write". When the token expires, make a new one and replace the secret. Until then the daily run still finds new releases.
-- GitHub turns off the daily run after 60 days without activity in this repository. Turn it on again on the Actions page.
 
 ## Run everything in containers
 
