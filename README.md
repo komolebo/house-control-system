@@ -10,6 +10,7 @@ Brings the parts of HomeNET together at fixed versions and holds the tests of th
 | `house-control-core` | Tablet back end |
 | `house-control-front` | Tablet front end |
 | `house-control-devices` | Sensor firmware |
+| `house-control-bridge` | Firmware of the Bluetooth bridge between the sensors and the tablet |
 | `house-control-proto` | Interface specifications between the parts |
 | `house-control-requirements` | Requirements and test cases |
 | `compose.yaml`, `seed` | Containers that run the parts together, and their test data |

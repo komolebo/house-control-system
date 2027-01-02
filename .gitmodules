@@ -16,3 +16,6 @@
 [submodule "house-control-proto"]
 	path = house-control-proto
 	url = https://github.com/komolebo/house-control-proto.git
+[submodule "house-control-bridge"]
+	path = house-control-bridge
+	url = https://github.com/komolebo/house-control-bridge.git
